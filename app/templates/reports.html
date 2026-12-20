@@ -2,7 +2,7 @@
 {% block title %}Reports | GreenLeaf Grocers{% endblock %}
 {% block head %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><div><h1 class="h2 mb-1">Sales & inventory reports</h1><p class="text-muted">Explore performance for a selected date range.</p></div>
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><div><h1 class="h2 mb-1">Sales &amp; inventory reports</h1><p class="text-muted">Explore performance for a selected date range.</p></div>
   <a class="btn btn-outline-success" href="{{ url_for('reports.export_csv', start=data.start_date, end=data.end_date) }}">Export report CSV</a></div>
 <form class="row g-2 align-items-end mb-4">
   <div class="col-sm-4 col-md-3"><label class="form-label" for="start">From</label><input class="form-control" type="date" id="start" name="start" value="{{ data.start_date }}" required></div>
