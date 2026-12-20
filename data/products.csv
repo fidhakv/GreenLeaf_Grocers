@@ -1,0 +1,4 @@
+name,category,unit_price,stock_qty,reorder_level,expiry_date
+Organic Spinach,Produce,45.00,30,8,2027-01-15
+Whole Milk,Dairy,62.00,24,6,2027-01-20
+Brown Bread,Bakery,48.00,18,5,2027-01-10

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | GreenLeaf Grocers{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1 class="h2 mb-1">Store dashboard</h1><p class="text-muted mb-0">Today's overview · {{ today or '' }}</p></div>
+  <a class="btn btn-success" href="{{ url_for('billing.checkout') }}">Create a bill</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg"><div class="card metric-card"><div class="card-body"><div class="text-muted">Today's revenue</div><div class="metric-value">₹{{ "%.2f"|format(metrics.revenue) }}</div></div></div></div>
+  <div class="col-sm-6 col-lg"><div class="card metric-card"><div class="card-body"><div class="text-muted">Bills today</div><div class="metric-value">{{ metrics.bills }}</div></div></div></div>
+  <div class="col-sm-6 col-lg"><div class="card metric-card"><div class="card-body"><div class="text-muted">Average bill</div><div class="metric-value">₹{{ "%.2f"|format(metrics.average_bill) }}</div></div></div></div>
+  <div class="col-sm-6 col-lg"><div class="card metric-card"><div class="card-body"><div class="text-muted">Low stock</div><div class="metric-value">{{ metrics.low_stock }}</div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header bg-white fw-semibold">Reorder soon</div>
+      <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Product</th><th>Stock</th><th>Reorder at</th></tr></thead><tbody>
+      {% for product in low_stock %}<tr><td>{{ product.name }}</td><td><span class="badge text-bg-danger">{{ product.stock_qty }}</span></td><td>{{ product.reorder_level }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted p-3">No low-stock products.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header bg-white fw-semibold">Expiring within 15 days</div>
+      <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Product</th><th>Expiry date</th><th>Stock</th></tr></thead><tbody>
+      {% for product in expiry %}<tr><td>{{ product.name }}</td><td>{{ product.expiry_date }}</td><td>{{ product.stock_qty }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted p-3">No near-expiry products.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Billing | GreenLeaf Grocers{% endblock %}
+{% block content %}
+<h1 class="h2 mb-1">New bill</h1><p class="text-muted mb-4">Select items and quantities. Stock is updated when the bill is completed.</p>
+<form method="post" id="bill-form">
+  <div id="bill-rows">
+    <div class="row g-2 align-items-end bill-row mb-2">
+      <div class="col-md-7"><label class="form-label">Product</label><select class="form-select product-select" name="product_id" required><option value="">Choose product</option>{% for product in products %}<option value="{{ product.product_id }}" data-price="{{ product.unit_price }}" data-stock="{{ product.stock_qty }}">{{ product.name }} — ₹{{ "%.2f"|format(product.unit_price) }} ({{ product.stock_qty }} in stock)</option>{% endfor %}</select></div>
+      <div class="col-md-3"><label class="form-label">Quantity</label><input class="form-control quantity-input" type="number" name="quantity" min="1" value="1" required></div>
+      <div class="col-md-2"><button type="button" class="btn btn-outline-danger remove-row w-100">Remove</button></div>
+    </div>
+  </div>
+  <button type="button" id="add-row" class="btn btn-outline-success mb-4">Add another item</button>
+  <div class="row"><div class="col-md-4"><label class="form-label" for="discount_percent">Discount (%)</label><input class="form-control" type="number" id="discount_percent" name="discount_percent" min="0" max="100" step="0.01" value="0"></div></div>
+  <div class="mt-4"><button class="btn btn-success btn-lg">Complete bill</button></div>
+</form>
+<template id="row-template"><div class="row g-2 align-items-end bill-row mb-2">
+  <div class="col-md-7"><label class="form-label">Product</label><select class="form-select product-select" name="product_id" required><option value="">Choose product</option>{% for product in products %}<option value="{{ product.product_id }}" data-price="{{ product.unit_price }}" data-stock="{{ product.stock_qty }}">{{ product.name }} — ₹{{ "%.2f"|format(product.unit_price) }} ({{ product.stock_qty }} in stock)</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label">Quantity</label><input class="form-control quantity-input" type="number" name="quantity" min="1" value="1" required></div>
+  <div class="col-md-2"><button type="button" class="btn btn-outline-danger remove-row w-100">Remove</button></div>
+</div></template>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('add-row').addEventListener('click', function () {
+  document.getElementById('bill-rows').appendChild(document.getElementById('row-template').content.cloneNode(true));
+});
+document.getElementById('bill-rows').addEventListener('click', function (event) {
+  if (event.target.classList.contains('remove-row')) {
+    const rows = document.querySelectorAll('.bill-row');
+    if (rows.length > 1) event.target.closest('.bill-row').remove();
+  }
+});
+</script>
+{% endblock %}

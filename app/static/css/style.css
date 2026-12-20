@@ -1,0 +1,9 @@
+body { background: #f5f8f5; }
+.metric-card { border: 0; border-left: 4px solid #198754; box-shadow: 0 .125rem .5rem rgba(0,0,0,.06); }
+.metric-value { font-size: 1.65rem; font-weight: 700; margin-top: .25rem; }
+.card { border-color: #e5ebe6; box-shadow: 0 .125rem .5rem rgba(0,0,0,.035); }
+@media print {
+  nav, .btn, a { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; }
+}

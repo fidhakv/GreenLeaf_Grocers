@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Import products | GreenLeaf Grocers{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="h2">Import products from CSV</h1>
+  <p class="text-muted">Required columns: name, category, unit_price, stock_qty, reorder_level. Optional: expiry_date (YYYY-MM-DD).</p>
+  <form class="card card-body" method="post" enctype="multipart/form-data">
+    <label class="form-label" for="file">CSV file</label><input class="form-control mb-3" id="file" type="file" name="file" accept=".csv" required>
+    <div><button class="btn btn-success">Import</button> <a class="btn btn-outline-secondary" href="{{ url_for('products.index') }}">Cancel</a></div>
+  </form>
+</div></div>
+{% endblock %}

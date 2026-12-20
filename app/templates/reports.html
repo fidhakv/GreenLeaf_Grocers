@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Reports | GreenLeaf Grocers{% endblock %}
+{% block head %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><div><h1 class="h2 mb-1">Sales & inventory reports</h1><p class="text-muted">Explore performance for a selected date range.</p></div>
+  <a class="btn btn-outline-success" href="{{ url_for('reports.export_csv', start=data.start_date, end=data.end_date) }}">Export report CSV</a></div>
+<form class="row g-2 align-items-end mb-4">
+  <div class="col-sm-4 col-md-3"><label class="form-label" for="start">From</label><input class="form-control" type="date" id="start" name="start" value="{{ data.start_date }}" required></div>
+  <div class="col-sm-4 col-md-3"><label class="form-label" for="end">To</label><input class="form-control" type="date" id="end" name="end" value="{{ data.end_date }}" required></div>
+  <div class="col-sm-4 col-md-3"><label class="form-label" for="view">Product chart values</label><select class="form-select" id="view" name="view"><option value="revenue" {% if view == 'revenue' %}selected{% endif %}>Revenue</option><option value="quantity" {% if view == 'quantity' %}selected{% endif %}>Quantity</option></select></div>
+  <div class="col-md-3"><button class="btn btn-success w-100">Update report</button></div>
+</form>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg"><div class="card metric-card"><div class="card-body"><div class="text-muted">Revenue</div><div class="metric-value">₹{{ "%.2f"|format(metrics.revenue) }}</div></div></div></div>
+  <div class="col-sm-6 col-lg"><div class="card metric-card"><div class="card-body"><div class="text-muted">Bills</div><div class="metric-value">{{ metrics.bills }}</div></div></div></div>
+  <div class="col-sm-6 col-lg"><div class="card metric-card"><div class="card-body"><div class="text-muted">Average bill</div><div class="metric-value">₹{{ "%.2f"|format(metrics.average_bill) }}</div></div></div></div>
+  <div class="col-sm-6 col-lg"><div class="card metric-card"><div class="card-body"><div class="text-muted">Top category</div><div class="metric-value h4">{{ metrics.top_category }} <small class="text-muted">{{ "%.1f"|format(metrics.top_category_share) }}%</small></div></div></div></div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">Daily {{ 'revenue' if view == 'revenue' else 'quantity' }}</h2><div id="daily-chart"></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">Monthly revenue</h2><div id="monthly-chart"></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">Top 10 products</h2><div id="products-chart"></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body"><h2 class="h5">Category-wise revenue</h2><div id="category-chart"></div></div></div></div>
+</div>
+<div class="card"><div class="card-header bg-white fw-semibold">Slow-moving products (no sales in the last 30 days)</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Last sold</th></tr></thead><tbody>
+{% for item in data.slow_moving %}<tr><td>{{ item.name }}</td><td>{{ item.category }}</td><td>{{ item.stock }}</td><td>{{ item.last_sold or 'No sales recorded' }}</td></tr>{% else %}<tr><td colspan="4" class="text-muted p-3">No slow-moving products.</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="row g-4 mt-1">
+  <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">Low-stock report</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Product</th><th>Stock</th><th>Reorder at</th></tr></thead><tbody>
+  {% for product in low_stock %}<tr><td>{{ product.name }}</td><td>{{ product.stock_qty }}</td><td>{{ product.reorder_level }}</td></tr>{% else %}<tr><td colspan="3" class="text-muted p-3">No products need reordering.</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header bg-white fw-semibold">Expiry report · next 15 days</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Product</th><th>Expiry date</th><th>Stock</th></tr></thead><tbody>
+  {% for product in expiry %}<tr><td>{{ product.name }}</td><td>{{ product.expiry_date }}</td><td>{{ product.stock_qty }}</td></tr>{% else %}<tr><td colspan="3" class="text-muted p-3">No products expiring soon.</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+</div>
+<script>
+const report = {{ data|tojson }};
+function drawChart(id, rows, type, title) {
+  const trace = {x: rows.map(r => r.label), y: rows.map(r => r.value), type: type, marker: {color: '#198754'}};
+  Plotly.newPlot(id, [trace], {margin: {t: 10, r: 10, b: 80, l: 55}, yaxis: {title: title}, xaxis: {automargin: true}}, {responsive: true, displayModeBar: false});
+}
+drawChart('daily-chart', report.daily, 'scatter', '{{ "Revenue (₹)" if view == "revenue" else "Quantity" }}');
+drawChart('monthly-chart', report.monthly, 'bar', 'Revenue (₹)');
+drawChart('products-chart', report.top_products, 'bar', '{{ "Revenue (₹)" if view == "revenue" else "Quantity" }}');
+Plotly.newPlot('category-chart', [{labels: report.categories.map(r => r.label), values: report.categories.map(r => r.value), type: 'pie', hole: .35}], {margin: {t: 10, b: 10}, showlegend: true}, {responsive: true, displayModeBar: false});
+</script>
+{% endblock %}
